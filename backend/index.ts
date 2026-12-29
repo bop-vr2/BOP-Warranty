@@ -11,7 +11,7 @@ const prisma = new PrismaClient();
 const app = express();
 
 const allowedOrigins = [
-  "http://localhost:4444","https://bop.vr2.in","http://localhost:5555","https://festwarranty.vr2.in","http://localhost:3010","http://localhost:5173","https://client-bop.vercel.app"
+  "http://localhost:4444","https://bop.vr2.in","http://localhost:5555","https://festwarranty.vr2.in","https://bop-warranty.vr2.in","http://localhost:3010","http://localhost:5173","https://client-bop.vercel.app"
 ];
 
 app.use(

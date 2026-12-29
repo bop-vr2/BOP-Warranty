@@ -63,7 +63,7 @@ const WarrantyForm = () => {
   // const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const orderNu = searchParams.get("orderNu");
-  const BACKEND_URL = import.meta.env.VITE_CLIENT_BOP_BACKEND_URL;
+  const BACKEND_URL = import.meta.env.VITE_BOP_WARRANTY_BACKEND_URL;
 
   const [formData, setFormData] = useState<WarrantyFormData>({
     fullName: "",
