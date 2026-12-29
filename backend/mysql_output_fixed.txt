@@ -1,0 +1,19 @@
+Connecting to MySQL with mysql2...
+Connected successfully!
+Calling CALL vr2.sp_war_buyer('044-5FR-32-AOB')...
+sp_war_buyer Result: [
+  {
+    "v_buyer_address": "KG NETWORK SOLUTIONS\n4/16, BLIND SCHOOL ROAD\nVALLIAMMAI NAGAR,\n607001 CUDDALORE Tamil Nadu\nGSTIN: 33MLUPK3233J1ZL"
+  }
+]
+Calling CALL vr2.WAR_Year_Order('044-5FR-32-AOB')...
+WAR_Year_Order Result: [
+  {
+    "ModelNumber": "SUN-3K-SG04LP1",
+    "desc_offcial": "DEYE 3Kw 1Ph 48V Hybrid Inverter  LV",
+    "orderId": "044-5FR-32-AOB",
+    "warranty": 5,
+    "start_date": "2026-02-05T18:30:00.000Z",
+    "end_date": "2026-05-05T18:30:00.000Z"
+  }
+]

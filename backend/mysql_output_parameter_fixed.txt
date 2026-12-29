@@ -1,0 +1,34 @@
+Connecting to MySQL with mysql2...
+Connected successfully!
+Calling CALL vr2.sp_war_buyer('044-5FR-32-AOB')...
+sp_war_buyer Result: [
+  {
+    "v_buyer_address": "KG NETWORK SOLUTIONS\n4/16, BLIND SCHOOL ROAD\nVALLIAMMAI NAGAR,\n607001 CUDDALORE Tamil Nadu\nGSTIN: 33MLUPK3233J1ZL"
+  }
+]
+Calling CALL vr2.WAR_Year_Order('044-5FR-32-AOB')...
+WAR_Year_Order Result: [
+  {
+    "ModelNumber": "SUN-3K-SG04LP1",
+    "desc_offcial": "DEYE 3Kw 1Ph 48V Hybrid Inverter  LV",
+    "orderId": "044-5FR-32-AOB",
+    "warranty": 5,
+    "start_date": "2026-02-05T18:30:00.000Z",
+    "end_date": "2026-05-05T18:30:00.000Z"
+  }
+]
+Calling CALL vr2.sp_war_json_parameter('044-5FR-32-AOB', 2, 0)...
+sp_war_json_parameter Result: [
+  {
+    "result_json": {
+      "env_production": 0,
+      "Cloudinary_name": "WAR7d36120134041d001e",
+      "Google_generate": 1,
+      "DOC_template_url": "https://docs.google.com/document/d/1jh8_hc8VmDR7OCXXsT_Q7X8lvU-RVYK9fHwTQXvWC50/edit",
+      "DOC_file_save_name": "044-5FR-32-AOB-CKI-33MLUPK3233J1ZL",
+      "Cloudinary_generate": 1,
+      "DOC_folder_save_url": "https://drive.google.com/drive/folders/1CXpsg5WnZMcDO2W_MGMjgBLek7YozHdn?usp=sharing",
+      "quaici_gstin_table_remove_all_columns": 1
+    }
+  }
+]

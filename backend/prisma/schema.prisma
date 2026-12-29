@@ -1,0 +1,17 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model CityPin {
+  id            Int    @id @default(autoincrement()) @db.UnsignedInt
+  state         String @db.VarChar(100)
+  city          String @db.VarChar(100)
+  population    Int    @db.UnsignedInt
+  pincode_start String @db.VarChar(6)
+  pincode_end   String @db.VarChar(6)
+}
