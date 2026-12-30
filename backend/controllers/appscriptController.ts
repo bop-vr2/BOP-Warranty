@@ -3,8 +3,6 @@ import axios from "axios";
 import { pool } from "../lib/db";
 
 const APPSCRIPT_URL = "https://script.google.com/macros/s/AKfycbzPpk97fQo70C7jUPsNddulOLhFH_K7a7EPjUKt2-JMd0-JbtRFr_WyDZoyiQ1zm_3gBw/exec";
-// "https://script.google.com/macros/s/AKfycbzpAale6yzv-06pw05PhBNDZlU5_tv4G5iwp2_kalyRzoaVrgL1xcmiv6je1Dk5KBHIHg/exec"; //v-71
-
 export const generatePDF = async (req: Request, res: Response) => {
     try {
         const reqStart = Date.now();
@@ -118,6 +116,11 @@ export const generatePDF = async (req: Request, res: Response) => {
         payload.parameters.env_production = env_production;
         payload.parameters.orderNo = orderNo;
         if (!payload.img_qr) payload.img_qr = [];
+
+        if (payload.parameters.docType === 'WAR') {
+            const subFolder = Number(sub_bu) === 2 ? "INVERTER" : "BATTERY";
+            payload.parameters.warranty_folder = `WARRANTY/${subFolder}`;
+        }
 
         console.log(`[${docType}] Direct Relay to Apps Script for: ${orderNo}`);
         console.log(">>> DEBUG: Payload Parameters:", JSON.stringify(payload.parameters, null, 2));
