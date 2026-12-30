@@ -96,6 +96,7 @@ const WarrantyForm = () => {
   const [hasOpenedPdf, setHasOpenedPdf] = useState(false);
   const [isInvoiceEmpty, setIsInvoiceEmpty] = useState(false);
   const [showHelpCard, setShowHelpCard] = useState(false);
+  const isDeye = /deye/i.test(formData.description);
 
   // Check for first-time user
   useEffect(() => {
@@ -179,6 +180,14 @@ const WarrantyForm = () => {
         });
         return;
       }
+      setFormData(prev => ({
+        ...prev,
+        modelNumber: "",
+        description: "",
+        power: "",
+        warranty: 0,
+      }));
+      return;
     }
 
     if (name === "serialNumber") {
@@ -331,16 +340,20 @@ const WarrantyForm = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (
-      !formData.fullName ||
-      !formData.address ||
-      !formData.pincode ||
-      !formData.city ||
-      !formData.state ||
+    const isMissingCommonFields =
       !formData.serialNumber ||
       !formData.modelNumber ||
-      !formData.orderNumber
-    ) {
+      !formData.orderNumber;
+
+    const isMissingNonDeyeFields =
+      !isDeye &&
+      (!formData.fullName ||
+        !formData.address ||
+        !formData.pincode ||
+        !formData.city ||
+        !formData.state);
+
+    if (isMissingCommonFields || isMissingNonDeyeFields) {
       showErrorToast("Please fill all required fields");
       return;
     }
@@ -371,7 +384,19 @@ const WarrantyForm = () => {
           },
           body: JSON.stringify({
             ...formData, // Send everything
-            clientDetails: `${formData.fullName}\n${formData.address}\n${formData.city}, ${formData.state} - ${formData.pincode}`, // Concatenated for template if needed
+            ...(isDeye
+              ? {
+                  fullName: "",
+                  address: "",
+                  pincode: "",
+                  city: "",
+                  state: "",
+                  buyer: "",
+                  clientDetails: "",
+                }
+              : {
+                  clientDetails: `${formData.fullName}\n${formData.address}\n${formData.city}, ${formData.state} - ${formData.pincode}`, // Concatenated for template if needed
+                }),
             startDate: formattedStartDate,
             endDate: formattedEndDate,
             orderNo: formData.orderNumber, // Explicitly send orderNo as expected by backend
@@ -465,7 +490,11 @@ const WarrantyForm = () => {
                     <span className="font-bold">Step 1:</span> Enter Commercial invoice like <b>123-1MO-456-ABC</b> containing inverter and/or batteries.
                 </p>
                 <p className="text-sm text-blue-700">
-                    <span className="font-bold">Step 2:</span> Enter your <b>Full Name</b>, <b>Pincode</b> and <b>Address</b>. Choose your <b>Model Number</b> then enter the <b>Serial number</b>. Then you can <b>Submit</b> and <b>20 seconds</b> later you will have your warranty certificate ready to download.
+                    <span className="font-bold">Step 2:</span> {isDeye ? (
+                      <>Choose your <b>Model Number</b> then enter the <b>Serial number</b>. Then you can <b>Submit</b> and <b>20 seconds</b> later you will have your warranty certificate ready to download.</>
+                    ) : (
+                      <>Enter your <b>Full Name</b>, <b>Pincode</b> and <b>Address</b>. Choose your <b>Model Number</b> then enter the <b>Serial number</b>. Then you can <b>Submit</b> and <b>20 seconds</b> later you will have your warranty certificate ready to download.</>
+                    )}
                 </p>
 
 
@@ -629,100 +658,110 @@ const WarrantyForm = () => {
             </div>
 
             {/* 6. Buyer Details */}
-            <div className="flex flex-col">
-              <label htmlFor="buyer" className="font-semibold text-gray-700 text-sm mb-1 sm:mb-2">
-                Buyer Details <span className="text-red-500">*</span>
-              </label>
-              <textarea
-                name="buyer"
-                value={formData.buyer}
-                readOnly
-                disabled={!isOrderValid}
-                placeholder="Auto-filled buyer details"
-                className="w-full border-2 border-gray-200 p-3 rounded-lg bg-gray-50 cursor-not-allowed text-gray-600 resize-none disabled:bg-gray-100"
-                rows={5}
-              />
-            </div>
+            {!isDeye && (
+              <div className="flex flex-col">
+                <label htmlFor="buyer" className="font-semibold text-gray-700 text-sm mb-1 sm:mb-2">
+                  Buyer Details <span className="text-red-500">*</span>
+                </label>
+                <textarea
+                  name="buyer"
+                  value={formData.buyer}
+                  readOnly
+                  disabled={!isOrderValid}
+                  placeholder="Auto-filled buyer details"
+                  className="w-full border-2 border-gray-200 p-3 rounded-lg bg-gray-50 cursor-not-allowed text-gray-600 resize-none disabled:bg-gray-100"
+                  rows={5}
+                />
+              </div>
+            )}
 
             {/* 7. Full Name */}
-            <div className="flex flex-col">
-              <label htmlFor="fullName" className="font-semibold text-gray-700 text-sm mb-1 sm:mb-2">
-                Full Name <span className="text-red-500">*</span>
-              </label>
-              <input
-                name="fullName"
-                value={formData.fullName}
-                onChange={handleInputChange}
-                disabled={!isOrderValid}
-                placeholder="Enter full name"
-                className="w-full border-2 border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 p-3 rounded-lg transition-all outline-none disabled:bg-gray-100 disabled:cursor-not-allowed"
-              />
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {/* 8a. Pincode */}
+            {!isDeye && (
               <div className="flex flex-col">
-                <label htmlFor="pincode" className="font-semibold text-gray-700 text-sm mb-1 sm:mb-2">
-                  Pincode (6-digit) <span className="text-red-500">*</span>
+                <label htmlFor="fullName" className="font-semibold text-gray-700 text-sm mb-1 sm:mb-2">
+                  Full Name <span className="text-red-500">*</span>
                 </label>
                 <input
-                  name="pincode"
-                  value={formData.pincode}
+                  name="fullName"
+                  value={formData.fullName}
                   onChange={handleInputChange}
                   disabled={!isOrderValid}
-                  placeholder="Enter 6-digit pincode"
-                  className="w-full border-2 border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 p-3 rounded-lg transition-all outline-none disabled:bg-gray-100 disabled:cursor-not-allowed"
-                  maxLength={6}
-                  inputMode="numeric"
-                />
-              </div>
-
-              {/* 8b. City */}
-              <div className="flex flex-col">
-                <label htmlFor="city" className="font-semibold text-gray-700 text-sm mb-1 sm:mb-2">
-                  City <span className="text-red-500">*</span>
-                </label>
-                <input
-                  name="city"
-                  value={formData.city}
-                  onChange={handleInputChange}
-                  disabled={!isOrderValid}
-                  placeholder="City"
+                  placeholder="Enter full name"
                   className="w-full border-2 border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 p-3 rounded-lg transition-all outline-none disabled:bg-gray-100 disabled:cursor-not-allowed"
                 />
               </div>
-            </div>
+            )}
+
+            {!isDeye && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {/* 8a. Pincode */}
+                <div className="flex flex-col">
+                  <label htmlFor="pincode" className="font-semibold text-gray-700 text-sm mb-1 sm:mb-2">
+                    Pincode (6-digit) <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    name="pincode"
+                    value={formData.pincode}
+                    onChange={handleInputChange}
+                    disabled={!isOrderValid}
+                    placeholder="Enter 6-digit pincode"
+                    className="w-full border-2 border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 p-3 rounded-lg transition-all outline-none disabled:bg-gray-100 disabled:cursor-not-allowed"
+                    maxLength={6}
+                    inputMode="numeric"
+                  />
+                </div>
+
+                {/* 8b. City */}
+                <div className="flex flex-col">
+                  <label htmlFor="city" className="font-semibold text-gray-700 text-sm mb-1 sm:mb-2">
+                    City <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    name="city"
+                    value={formData.city}
+                    onChange={handleInputChange}
+                    disabled={!isOrderValid}
+                    placeholder="City"
+                    className="w-full border-2 border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 p-3 rounded-lg transition-all outline-none disabled:bg-gray-100 disabled:cursor-not-allowed"
+                  />
+                </div>
+              </div>
+            )}
 
             {/* 9. State */}
-            <div className="flex flex-col">
-              <label htmlFor="state" className="font-semibold text-gray-700 text-sm mb-1 sm:mb-2">
-                State <span className="text-red-500">*</span>
-              </label>
-              <input
-                name="state"
-                value={formData.state}
-                readOnly
-                disabled={!isOrderValid}
-                placeholder="State (Auto-filled)"
-                className="w-full border-2 border-gray-200 p-3 rounded-lg bg-gray-50 cursor-not-allowed text-gray-600 disabled:bg-gray-100"
-              />
-            </div>
+            {!isDeye && (
+              <div className="flex flex-col">
+                <label htmlFor="state" className="font-semibold text-gray-700 text-sm mb-1 sm:mb-2">
+                  State <span className="text-red-500">*</span>
+                </label>
+                <input
+                  name="state"
+                  value={formData.state}
+                  readOnly
+                  disabled={!isOrderValid}
+                  placeholder="State (Auto-filled)"
+                  className="w-full border-2 border-gray-200 p-3 rounded-lg bg-gray-50 cursor-not-allowed text-gray-600 disabled:bg-gray-100"
+                />
+              </div>
+            )}
 
             {/* 10. Installation Address */}
-            <div className="flex flex-col">
-              <label htmlFor="address" className="font-semibold text-gray-700 text-sm mb-1 sm:mb-2">
-                Installation Address <span className="text-red-500">*</span>
-              </label>
-              <textarea
-                name="address"
-                value={formData.address}
-                onChange={handleInputChange}
-                disabled={!isOrderValid}
-                placeholder="Enter installation address (Building, Street, Area)"
-                className="w-full border-2 border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 p-3 rounded-lg transition-all outline-none resize-none disabled:bg-gray-100 disabled:cursor-not-allowed"
-                rows={3}
-              />
-            </div>
+            {!isDeye && (
+              <div className="flex flex-col">
+                <label htmlFor="address" className="font-semibold text-gray-700 text-sm mb-1 sm:mb-2">
+                  Installation Address <span className="text-red-500">*</span>
+                </label>
+                <textarea
+                  name="address"
+                  value={formData.address}
+                  onChange={handleInputChange}
+                  disabled={!isOrderValid}
+                  placeholder="Enter installation address (Building, Street, Area)"
+                  className="w-full border-2 border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 p-3 rounded-lg transition-all outline-none resize-none disabled:bg-gray-100 disabled:cursor-not-allowed"
+                  rows={3}
+                />
+              </div>
+            )}
 
 
             <motion.button
