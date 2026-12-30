@@ -2,19 +2,20 @@ import { Request, Response } from "express";
 import axios from "axios";
 import { pool } from "../lib/db";
 
-const APPSCRIPT_URL =
-    "https://script.google.com/macros/s/AKfycbzpAale6yzv-06pw05PhBNDZlU5_tv4G5iwp2_kalyRzoaVrgL1xcmiv6je1Dk5KBHIHg/exec";
+const APPSCRIPT_URL = "https://script.google.com/macros/s/AKfycbzPpk97fQo70C7jUPsNddulOLhFH_K7a7EPjUKt2-JMd0-JbtRFr_WyDZoyiQ1zm_3gBw/exec";
+// "https://script.google.com/macros/s/AKfycbzpAale6yzv-06pw05PhBNDZlU5_tv4G5iwp2_kalyRzoaVrgL1xcmiv6je1Dk5KBHIHg/exec"; //v-71
 
 export const generatePDF = async (req: Request, res: Response) => {
     try {
+        const reqStart = Date.now();
         const { orderNo, sub_bu = 0, docType = 'WAR' } = req.body;
-        
+
         // Auto-detect environment based on DATABASE_URL
         // Prod port: 24696, Dev port: 18329
         // User mapping: 0 = Prod, 1 = Dev
         const dbUrl = process.env.DATABASE_URL || "";
-        const detectedEnv = dbUrl.includes(":24696") ? 0 : 1; 
-        
+        const detectedEnv = dbUrl.includes(":24696") ? 0 : 1;
+
         // Use provided env_production if present, otherwise use detected
         const env_production = req.body.env_production !== undefined ? Number(req.body.env_production) : detectedEnv;
 
@@ -27,6 +28,7 @@ export const generatePDF = async (req: Request, res: Response) => {
             });
         }
 
+        let warrantyRegisterPromise: Promise<unknown> | null = null;
         let payload: any = null;
 
         if (['AI', 'ADV', 'CI', 'QU'].includes(docType)) {
@@ -99,19 +101,15 @@ export const generatePDF = async (req: Request, res: Response) => {
 
             payload.parameters.docType = 'WAR';
 
-            // 1.1️⃣ Save to bop_Y.warranty_register
-            try {
-                const { address, fullName, city, pincode, state, modelNumber, serialNumber, warranty } = req.body;
-                console.log(`[DB SAVE] Registering warranty for: ${fullName} at ${city}`);
-                await pool.query(
-                    'INSERT INTO bop_Y.warranty_register (Address, FullName, city, pincode, state, model_number, serial_number, invoice_number, warranty_years) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
-                    [address, fullName, city, pincode, state, modelNumber, serialNumber, orderNo ?? null, warranty ?? null]
-                );
-            } catch (dbErr: any) {
+            // 1.1️⃣ Save to bop_Y.warranty_register in parallel with Apps Script call
+            const { address, fullName, city, pincode, state, modelNumber, serialNumber, warranty } = req.body;
+            console.log(`[DB SAVE] Registering warranty for: ${fullName} at ${city}`);
+            warrantyRegisterPromise = pool.query(
+                'INSERT INTO bop_Y.warranty_register (Address, FullName, city, pincode, state, model_number, serial_number, invoice_number, warranty_years) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                [address, fullName, city, pincode, state, modelNumber, serialNumber, orderNo ?? null, warranty ?? null]
+            ).catch((dbErr: any) => {
                 console.error(">>> DB SAVE FAILED (warranty_register):", dbErr.message);
-                // We don't throw here to avoid blocking PDF generation if only the registration log fails,
-                // but you might want to handle it differently depending on requirements.
-            }
+            });
         }
 
 
@@ -132,11 +130,16 @@ export const generatePDF = async (req: Request, res: Response) => {
         });
         console.log(">>> DEBUG: One-to-One Sample:", JSON.stringify(payload.one_to_one, null, 2).substring(0, 300) + "...");
 
-        // 2️⃣ Relay JSON to Google Apps Script
-        const appscriptResponse = await axios.post(APPSCRIPT_URL, payload, {
-            headers: { "Content-Type": "application/json" },
-            timeout: 60000,
-        });
+        // 2️⃣ Relay JSON to Google Apps Script (in parallel with warranty_register insert if any)
+        const appscriptStart = Date.now();
+        const [appscriptResponse] = await Promise.all([
+            axios.post(APPSCRIPT_URL, payload, {
+                headers: { "Content-Type": "application/json" },
+                timeout: 60000,
+            }),
+            warrantyRegisterPromise ?? Promise.resolve(),
+        ]);
+        console.log(`[TIMING] Apps Script took ${Date.now() - appscriptStart}ms | Total ${Date.now() - reqStart}ms`);
 
         console.log("Apps Script Response:", appscriptResponse.status, appscriptResponse.data);
 

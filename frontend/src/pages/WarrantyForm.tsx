@@ -46,8 +46,8 @@ const detectSubBu = (product: any, buyer: any): number | null => {
 
   // 2. Fallback to Brand Fields
   const brandField = product?.Brand || product?.brand || product?.Company || product?.company || product?.v_brand || product?.v_company ||
-                     buyer?.Brand || buyer?.brand || buyer?.Company || buyer?.company || buyer?.v_brand || buyer?.v_company;
-  
+    buyer?.Brand || buyer?.brand || buyer?.Company || buyer?.company || buyer?.v_brand || buyer?.v_company;
+
   if (brandField) {
     if (/feston/i.test(brandField)) return 0;
     if (/deye/i.test(brandField)) return 2;
@@ -112,10 +112,10 @@ const WarrantyForm = () => {
   // Debounce logic for Commercial Invoice
   useEffect(() => {
     const timer = setTimeout(() => {
-        const orderNoRegex = /^\d{2,3}-(?:1MO|2TU|3WE|4TH|5FR|6SA)-\d{3}-[A-Z]{3}[A-Z]?$/;
-        if (formData.orderNumber && orderNoRegex.test(formData.orderNumber)) { 
-            fetchWarrantyDetails(formData.orderNumber);
-        }
+      const orderNoRegex = /^\d{2,3}-(?:1MO|2TU|3WE|4TH|5FR|6SA)-\d{3}-[A-Z]{3}[A-Z]?$/;
+      if (formData.orderNumber && orderNoRegex.test(formData.orderNumber)) {
+        fetchWarrantyDetails(formData.orderNumber);
+      }
     }, 2000); // 2 seconds delay
 
     return () => clearTimeout(timer);
@@ -143,16 +143,16 @@ const WarrantyForm = () => {
     const { name, value } = e.target;
 
     if (name === "pincode") {
-        const numericValue = value.replace(/\D/g, "").slice(0, 6);
-        setFormData((prev) => ({
-          ...prev,
-          [name]: numericValue,
-        }));
-        
-        if (numericValue.length === 6) {
-            fetchCityState(numericValue);
-        }
-        return;
+      const numericValue = value.replace(/\D/g, "").slice(0, 6);
+      setFormData((prev) => ({
+        ...prev,
+        [name]: numericValue,
+      }));
+
+      if (numericValue.length === 6) {
+        fetchCityState(numericValue);
+      }
+      return;
     }
 
 
@@ -173,10 +173,10 @@ const WarrantyForm = () => {
           endDate: new Date(),
           subBu: detectSubBu(selected, {}) ?? prev.subBu // Use ?? to allow 0 (Feston) as a valid value
         }));
-        console.log("Manual Selection Brand Detection:", { 
-            model: selected.ModelNumber, 
-            desc: selected.desc_offcial, 
-            detected: detectSubBu(selected, {}) 
+        console.log("Manual Selection Brand Detection:", {
+          model: selected.ModelNumber,
+          desc: selected.desc_offcial,
+          detected: detectSubBu(selected, {})
         });
         return;
       }
@@ -201,28 +201,28 @@ const WarrantyForm = () => {
     }
 
     if (name === "orderNumber") {
-       setIsOrderValid(false);
-       setIsInvoiceEmpty(false);
-       // Reset dependent data immediately to ensure UI consistency
-       setDateLimits({ min: null, max: null });
-       setProductList([]); 
-       setFormData(prev => ({
-           ...prev,
-           fullName: "",
-           address: "",
-           city: "",
-           pincode: "",
-           state: "",
-           warranty: 0,
-           serialNumber: "",
-           modelNumber: "",
-           description: "",
-           buyer: "",
-           startDate: new Date(),
-           endDate: new Date(),
-           subBu: null,
-           // orderNumber will be updated by the final setFormData call
-       }));
+      setIsOrderValid(false);
+      setIsInvoiceEmpty(false);
+      // Reset dependent data immediately to ensure UI consistency
+      setDateLimits({ min: null, max: null });
+      setProductList([]);
+      setFormData(prev => ({
+        ...prev,
+        fullName: "",
+        address: "",
+        city: "",
+        pincode: "",
+        state: "",
+        warranty: 0,
+        serialNumber: "",
+        modelNumber: "",
+        description: "",
+        buyer: "",
+        startDate: new Date(),
+        endDate: new Date(),
+        subBu: null,
+        // orderNumber will be updated by the final setFormData call
+      }));
     }
 
     setFormData((prev) => ({
@@ -233,20 +233,20 @@ const WarrantyForm = () => {
 
   const fetchCityState = async (pincode: string) => {
     try {
-        const res = await fetch(`${BACKEND_URL}/api/procedure/citystate?pincode=${pincode}`);
-        const data = await res.json();
-        
-        if (data.result && data.result.length > 0) {
-            const { city, state } = data.result[0];
-            setFormData(prev => ({
-                ...prev,
-                city: city || "",
-                state: state || ""
-            }));
-            showSuccessToast(`Located: ${city}, ${state}`);
-        }
+      const res = await fetch(`${BACKEND_URL}/api/procedure/citystate?pincode=${pincode}`);
+      const data = await res.json();
+
+      if (data.result && data.result.length > 0) {
+        const { city, state } = data.result[0];
+        setFormData(prev => ({
+          ...prev,
+          city: city || "",
+          state: state || ""
+        }));
+        showSuccessToast(`Located: ${city}, ${state}`);
+      }
     } catch (error) {
-        console.error("Error fetching city/state:", error);
+      console.error("Error fetching city/state:", error);
     }
   };
 
@@ -270,12 +270,12 @@ const WarrantyForm = () => {
       setIsInvoiceEmpty(items.length === 0);
 
       const buyerAddress = buyerData.result?.[0]?.v_buyer_address || "";
-      
+
       // Determine Date Limits from the first item (or selected item)
       const firstItem = items.length > 0 ? items[0] : null;
       const dbStart = firstItem?.start_date ? new Date(firstItem.start_date) : null;
       const dbEnd = firstItem?.end_date ? new Date(firstItem.end_date) : null;
-      
+
       setDateLimits({ min: dbStart, max: dbEnd });
 
       setFormData(prev => ({
@@ -303,7 +303,7 @@ const WarrantyForm = () => {
       // Detect Brand / SubBU
       const selectedItem = items.length === 1 ? items[0] : null; // If multiple, wait for selection
       const buyerInfo = buyerData.result?.[0] || {};
-      
+
       const detectedSubBu = detectSubBu(selectedItem || {}, buyerInfo);
       console.log("Detected Brand Info:", { selectedItem, buyerInfo, detectedSubBu });
 
@@ -333,7 +333,7 @@ const WarrantyForm = () => {
       setOriginalOrderNu(decoded); // Capture the original order number for Home button logic
       fetchWarrantyDetails(decoded);
     } else {
-        // Direct Mode: Do nothing, form remains empty
+      // Direct Mode: Do nothing, form remains empty
     }
   }, [orderNu]);
 
@@ -386,17 +386,17 @@ const WarrantyForm = () => {
             ...formData, // Send everything
             ...(isDeye
               ? {
-                  fullName: "",
-                  address: "",
-                  pincode: "",
-                  city: "",
-                  state: "",
-                  buyer: "",
-                  clientDetails: "",
-                }
+                fullName: "",
+                address: "",
+                pincode: "",
+                city: "",
+                state: "",
+                buyer: "",
+                clientDetails: "",
+              }
               : {
-                  clientDetails: `${formData.fullName}\n${formData.address}\n${formData.city}, ${formData.state} - ${formData.pincode}`, // Concatenated for template if needed
-                }),
+                clientDetails: `${formData.fullName}\n${formData.address}\n${formData.city}, ${formData.state} - ${formData.pincode}`, // Concatenated for template if needed
+              }),
             startDate: formattedStartDate,
             endDate: formattedEndDate,
             orderNo: formData.orderNumber, // Explicitly send orderNo as expected by backend
@@ -440,8 +440,8 @@ const WarrantyForm = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 py-4 px-3 sm:py-8 sm:px-4">
-      <HelpCard 
-        isVisible={showHelpCard} 
+      <HelpCard
+        isVisible={showHelpCard}
         onClose={handleCloseHelp}
         onWatch={handleWatchDemo}
       />
@@ -458,7 +458,7 @@ const WarrantyForm = () => {
                 FestGROUP Warranty Form
               </h1>
               <p className="text-blue-100 text-sm sm:text-base">
-               Generate Your warranty PDF in 12 seconds
+                Generate Your warranty PDF in 12 seconds
               </p>
             </div>
 
@@ -473,8 +473,8 @@ const WarrantyForm = () => {
                 className="bg-white text-blue-600 font-semibold px-4 py-2 sm:px-6 sm:py-3 rounded-lg shadow-lg flex items-center gap-2 text-sm sm:text-base w-full sm:w-auto justify-center"
               >
                 <div className="flex items-center justify-center gap-2 w-full">
-                    <Home size={18} className="sm:w-5 sm:h-5" />
-                    <span>Home</span>
+                  <Home size={18} className="sm:w-5 sm:h-5" />
+                  <span>Home</span>
                 </div>
               </motion.button>
             )}
@@ -483,19 +483,19 @@ const WarrantyForm = () => {
           <form onSubmit={handleSubmit} className="p-4 sm:p-8 space-y-4 sm:space-y-6">
             {/* Introduction Text */}
             <div className="bg-blue-50 border-l-4 border-blue-500 p-4 mb-4">
-                <p className="text-sm text-blue-700">
-                    <span className="font-bold">Welcome to FestWarranty Web APP,</span> you can generate the Warranty certificate for each battery or inverter bought with us.
-                </p>
-                <p className="text-sm text-blue-700 mt-2">
-                    <span className="font-bold">Step 1:</span> Enter Commercial invoice like <b>123-1MO-456-ABC</b> containing inverter and/or batteries.
-                </p>
-                <p className="text-sm text-blue-700">
-                    <span className="font-bold">Step 2:</span> {isDeye ? (
-                      <>Choose your <b>Model Number</b> then enter the <b>Serial number</b>. Then you can <b>Submit</b> and <b>20 seconds</b> later you will have your warranty certificate ready to download.</>
-                    ) : (
-                      <>Enter your <b>Full Name</b>, <b>Pincode</b> and <b>Address</b>. Choose your <b>Model Number</b> then enter the <b>Serial number</b>. Then you can <b>Submit</b> and <b>20 seconds</b> later you will have your warranty certificate ready to download.</>
-                    )}
-                </p>
+              <p className="text-sm text-blue-700">
+                <span className="font-bold">Welcome to FestWarranty Web APP,</span> you can generate the Warranty certificate for each battery or inverter bought with us.
+              </p>
+              <p className="text-sm text-blue-700 mt-2">
+                <span className="font-bold">Step 1:</span> Enter Commercial invoice like <b>123-1MO-456-ABC</b> containing inverter and/or batteries.
+              </p>
+              <p className="text-sm text-blue-700">
+                <span className="font-bold">Step 2:</span> {isDeye ? (
+                  <>Choose your <b>Model Number</b> then enter the <b>Serial number</b>. Then you can <b>Submit</b> and <b>20 seconds</b> later you will have your warranty certificate ready to download.</>
+                ) : (
+                  <>Enter your <b>Full Name</b>, <b>Pincode</b> and <b>Address</b>. Choose your <b>Model Number</b> then enter the <b>Serial number</b>. Then you can <b>Submit</b> and <b>20 seconds</b> later you will have your warranty certificate ready to download.</>
+                )}
+              </p>
 
 
             </div>
@@ -514,15 +514,15 @@ const WarrantyForm = () => {
                   autoComplete="off"
                 />
                 {!formData.orderNumber && (
-                    <div className="absolute inset-0 flex items-center p-3 pointer-events-none text-gray-400 select-none">
-                        000-1MO-000-ABC
-                    </div>
+                  <div className="absolute inset-0 flex items-center p-3 pointer-events-none text-gray-400 select-none">
+                    000-1MO-000-ABC
+                  </div>
                 )}
                 {formData.orderNumber && formData.orderNumber.length < "000-1MO-000-ABC".length && (
-                    <div className="absolute inset-0 flex items-center p-3 pointer-events-none text-gray-300 select-none overflow-hidden whitespace-nowrap">
-                        <span className="invisible">{formData.orderNumber}</span>
-                        <span>{"000-1MO-000-ABC".slice(formData.orderNumber.length)}</span>
-                    </div>
+                  <div className="absolute inset-0 flex items-center p-3 pointer-events-none text-gray-300 select-none overflow-hidden whitespace-nowrap">
+                    <span className="invisible">{formData.orderNumber}</span>
+                    <span>{"000-1MO-000-ABC".slice(formData.orderNumber.length)}</span>
+                  </div>
                 )}
               </div>
 
@@ -567,20 +567,20 @@ const WarrantyForm = () => {
 
             {/* 3. Serial Number */}
             <div className="flex flex-col">
-                <label htmlFor="serialNumber" className="font-semibold text-gray-700 text-sm mb-1 sm:mb-2">
-                  Serial Number <span className="text-red-500">*</span>
-                </label>
-                <input
-                  id="serialNumber"
-                  name="serialNumber"
-                  value={formData.serialNumber}
-                  disabled={!isOrderValid}
-                  placeholder="Enter 10-digit serial number"
-                  onChange={handleInputChange}
-                  className="border-2 border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 p-3 rounded-lg transition-all outline-none w-full disabled:bg-gray-100 disabled:cursor-not-allowed"
-                  maxLength={10}
-                  inputMode="numeric"
-                />
+              <label htmlFor="serialNumber" className="font-semibold text-gray-700 text-sm mb-1 sm:mb-2">
+                Serial Number <span className="text-red-500">*</span>
+              </label>
+              <input
+                id="serialNumber"
+                name="serialNumber"
+                value={formData.serialNumber}
+                disabled={!isOrderValid}
+                placeholder="Enter 10-digit serial number"
+                onChange={handleInputChange}
+                className="border-2 border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 p-3 rounded-lg transition-all outline-none w-full disabled:bg-gray-100 disabled:cursor-not-allowed"
+                maxLength={10}
+                inputMode="numeric"
+              />
             </div>
 
             {/* 4. Product Description */}
@@ -593,7 +593,7 @@ const WarrantyForm = () => {
                 readOnly
                 disabled={!isOrderValid}
                 placeholder="Auto-filled product description"
-                className="w-full border-2 border-gray-200 p-3 rounded-lg bg-gray-50 cursor-not-allowed text-gray-600 disabled:bg-gray-100"                
+                className="w-full border-2 border-gray-200 p-3 rounded-lg bg-gray-50 cursor-not-allowed text-gray-600 disabled:bg-gray-100"
               />
             </div>
 
@@ -632,28 +632,28 @@ const WarrantyForm = () => {
 
               {/* 5b. Installation Date */}
               <div className="flex flex-col">
-                  <label className="font-semibold text-gray-700 text-sm mb-1 sm:mb-2">
-                    Installation Date <span className="text-red-500">*</span>
-                  </label>
-                  <div className="w-full">
-                    <DatePicker
-                        selectsRange={true}
-                        startDate={formData.startDate}
-                        endDate={formData.endDate}
-                        onChange={(update: [Date | null, Date | null]) => {
-                            const [start, end] = update;
-                            setFormData(prev => ({ ...prev, startDate: start, endDate: end }));
-                        }}
-                        disabled={!isOrderValid}
-                        minDate={dateLimits.min || new Date()} 
-                        maxDate={dateLimits.max || undefined}
-                        className="w-full border-2 border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 p-3 rounded-lg transition-all outline-none disabled:bg-gray-100 disabled:cursor-not-allowed"
-                        wrapperClassName="w-full"
-                        placeholderText="Select installation date range"
-                        dateFormat="yyyy-MM-dd"
-                        value={formData.startDate ? format(formData.startDate, "yyyy-MM-dd") : ""}
-                    />
-                  </div>
+                <label className="font-semibold text-gray-700 text-sm mb-1 sm:mb-2">
+                  Installation Date <span className="text-red-500">*</span>
+                </label>
+                <div className="w-full">
+                  <DatePicker
+                    selectsRange={true}
+                    startDate={formData.startDate}
+                    endDate={formData.endDate}
+                    onChange={(update: [Date | null, Date | null]) => {
+                      const [start, end] = update;
+                      setFormData(prev => ({ ...prev, startDate: start, endDate: end }));
+                    }}
+                    disabled={!isOrderValid}
+                    minDate={dateLimits.min || new Date()}
+                    maxDate={dateLimits.max || undefined}
+                    className="w-full border-2 border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 p-3 rounded-lg transition-all outline-none disabled:bg-gray-100 disabled:cursor-not-allowed"
+                    wrapperClassName="w-full"
+                    placeholderText="Select installation date range"
+                    dateFormat="yyyy-MM-dd"
+                    value={formData.startDate ? format(formData.startDate, "yyyy-MM-dd") : ""}
+                  />
+                </div>
               </div>
             </div>
 
@@ -787,7 +787,7 @@ const WarrantyForm = () => {
             </motion.button>
 
             {showPdfLink && pdfUrl && (
-              <motion.div 
+              <motion.div
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 className="text-center mt-6 p-4 bg-green-50 rounded-lg border border-green-200"
